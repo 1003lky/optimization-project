@@ -1,0 +1,10 @@
+# Reproduction stack for Python 3.10/3.11 on Linux and CUDA 12.1.
+# Install matched PyTorch wheels first, as described in README.md.
+torch==2.4.0
+torchvision==0.19.0
+pytorch-fid==0.3.0
+numpy==1.26.3
+scipy==1.13.1
+pandas==2.2.3
+matplotlib==3.9.4
+pillow==11.1.0
