@@ -9,3 +9,4 @@ __pycache__/
 /audit-fresh.json
 /figures/
 /figures-fresh/
+*.zip

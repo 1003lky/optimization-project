@@ -13,7 +13,7 @@ python audit_conflicts.py results > audit.json
 python -c "import json; w=json.load(open('audit.json'))['methods']['sgd']['windows'][-1]['training']; print(w['any'], w['draws'], w['negative_row_sum'])"
 ```
 
-The expected output is `13446 30000 3`. The audit checks all 600,000 training updates and 46,080 held-out observations against [the checkpoint table](results/checkpoints.csv). It reads the recorded Gram matrices directly from [the compressed archive](results/gradient_draws.zip) and summarizes the saved FID evaluations. To compute fresh FIDs from generated images, use the CUDA pipeline below.
+The expected output is `13446 30000 3`. This CPU path uses [the checkpoint table](results/checkpoints.csv) and [60 window summaries](results/window_geometry.csv). It checks consistency and reproduces the reported statistics from aggregates. Each summary contains the sum of absolute cosines over negative pairs and the count of batches with a negative Gram row sum. The CUDA pipeline generates fresh per-update matrices and generated images and recomputes FID.
 
 Each batch contains 16 examples per timestep interval A (0–99), B (100–199), C (200–299) and D (300–399). For each interval, the model computes the gradient of its mean noise-prediction loss before the optimizer step or SAM perturbation. A negative off-diagonal Gram entry counts as one pair conflict. A batch with one or more such pairs contributes once to `any`.
 
@@ -60,9 +60,11 @@ Use a fresh output directory when changing training settings. The archived measu
 
 ```bash
 fresh=src/standard_ddpm/results/ddpm400
-python audit_conflicts.py "$fresh" > audit-fresh.json
+python audit_conflicts.py "$fresh" --export-geometry "$fresh/window_geometry.csv" > audit-fresh.json
 python figures.py "$fresh" audit-fresh.json figures-fresh
 ```
+
+When the results directory has a locally generated `gradient_draws.zip`, the audit uses it to check all 600,000 updates and 46,080 validation-probe observations against the checkpoint table. This path independently calculates the cosine sums and row-sum counts. The JSON field `source` records which path ran.
 
 ## Implementation and attribution
 
